@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinPulse: SaaS Runway & Burn Calculator</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae2fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js CDN with crossorigin attribute for iframe sandbox compatibility -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom styled sliders */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- SVG Financial Pulse Geometric Logo -->
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/10 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-brand-900 to-brand-600 bg-clip-text text-transparent">FinPulse</span>
+                    <span class="text-sm font-medium text-slate-500 ml-1">Tools</span>
+                </div>
+            </div>
+            <div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100 animate-pulse">
+                    Free Startup Utility
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">SaaS Runway & Burn Calculator</h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-500 max-w-2xl">
+                Get an instant breakdown of your startup's financial runway, burn rate velocity, and clear actionable growth triggers in real-time.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- LEFT COLUMN: Control Panel / Inputs (Span 5) -->
+            <section class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-100 p-6 sm:p-8 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2 mb-6">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                        </svg>
+                        <span>Business Financials</span>
+                    </h2>
+
+                    <!-- INPUT 1: Cash Reserves -->
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center justify-between">
+                            <label for="cash-reserves" class="text-sm font-semibold text-slate-700 flex items-center space-x-1.5">
+                                <span>Current Cash Reserves</span>
+                                <span class="group relative cursor-pointer text-slate-400 hover:text-slate-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white text-xs rounded shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-10 text-center font-normal font-sans">
+                                        Total accessible cash, equivalents, and immediate runway funds.
+                                    </span>
+                                </span>
+                            </label>
+                            <div class="relative rounded-md shadow-sm w-36">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
+                                    <span class="text-slate-400 text-xs">$</span>
+                                </div>
+                                <input type="number" id="cash-input" class="block w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-sm font-bold text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus:outline-none" value="500000" min="0" max="10000000" step="5000">
+                            </div>
+                        </div>
+                        <input type="range" id="cash-slider" min="10000" max="5000000" step="10000" value="500000" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                            <span>$10K</span>
+                            <span>$1M</span>
+                            <span>$2.5M</span>
+                            <span>$5M+</span>
+                        </div>
+                    </div>
+
+                    <!-- INPUT 2: MRR -->
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center justify-between">
+                            <label for="mrr" class="text-sm font-semibold text-slate-700 flex items-center space-x-1.5">
+                                <span>Monthly Recurring Revenue (MRR)</span>
+                                <span class="group relative cursor-pointer text-slate-400 hover:text-slate-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white text-xs rounded shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-10 text-center font-normal font-sans">
+                                        Your normalized monthly revenue. Steady recurring payments only.
+                                    </span>
+                                </span>
+                            </label>
+                            <div class="relative rounded-md shadow-sm w-36">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
+                                    <span class="text-slate-400 text-xs">$</span>
+                                </div>
+                                <input type="number" id="mrr-input" class="block w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-sm font-bold text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus:outline-none" value="25000" min="0" max="1000000" step="500">
+                            </div>
+                        </div>
+                        <input type="range" id="mrr-slider" min="0" max="250000" step="1000" value="25000" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                            <span>$0</span>
+                            <span>$50K</span>
+                            <span>$150K</span>
+                            <span>$250K+</span>
+                        </div>
+                    </div>
+
+                    <!-- INPUT 3: Monthly Expenses -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="expenses" class="text-sm font-semibold text-slate-700 flex items-center space-x-1.5">
+                                <span>Total Operating Expenses</span>
+                                <span class="group relative cursor-pointer text-slate-400 hover:text-slate-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white text-xs rounded shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-10 text-center font-normal font-sans">
+                                        Gross expenses including payroll, hosting, SaaS tools, marketing, and rent.
+                                    </span>
+                                </span>
+                            </label>
+                            <div class="relative rounded-md shadow-sm w-36">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
+                                    <span class="text-slate-400 text-xs">$</span>
+                                </div>
+                                <input type="number" id="expenses-input" class="block w-full rounded-lg border border-slate-200 py-1.5 pl-6 pr-2 text-right text-sm font-bold text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus:outline-none" value="45000" min="1000" max="1000000" step="500">
+                            </div>
+                        </div>
+                        <input type="range" id="expenses-slider" min="1000" max="300000" step="1000" value="45000" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                            <span>$1K</span>
+                            <span>$75K</span>
+                            <span>$150K</span>
+                            <span>$300K+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Snapshot Metric Blocks -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Gross Burn Rate</span>
+                        <span id="gross-burn-text" class="text-xl font-bold text-slate-900 mt-1 block">$45,000</span>
+                        <span class="text-[11px] text-slate-400 mt-0.5 block">Total outflow/mo</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Net Burn Rate</span>
+                        <span id="net-burn-text" class="text-xl font-bold text-slate-900 mt-1 block">$20,000</span>
+                        <span id="net-burn-sub" class="text-[11px] text-red-500 mt-0.5 block font-semibold">Deficit of cash</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Visual Dashboard (Span 7) -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Main KPI Card -->
+                <div id="kpi-card" class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-500 shadow-xl shadow-slate-950/20">
+                    
+                    <!-- Background Design Elements -->
+                    <div class="absolute -right-16 -top-16 w-44 h-44 rounded-full bg-brand-500/10 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-16 -bottom-16 w-44 h-44 rounded-full bg-brand-500/10 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Calculated Runway</span>
+                            <div class="flex items-baseline space-x-2 mt-2">
+                                <span id="runway-metric" class="text-4xl sm:text-5xl font-extrabold tracking-tight transition-all duration-300">25.0</span>
+                                <span id="runway-unit" class="text-lg font-bold text-slate-400">Months</span>
+                            </div>
+                            <p id="date-projection" class="text-sm text-slate-300 mt-1.5 font-medium">Estimated depletion date: July 2028</p>
+                        </div>
+
+                        <div>
+                            <!-- Dynamic Health Badge -->
+                            <div id="health-badge" class="inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-sm transition-all duration-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="badge-text">Healthy Range</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- High-Quality Trend Chart Card -->
+                <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Cash Runway Forecast</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Projected cash reserves depletion over time</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="chart-timeline-indicator" class="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-md">24 Months Horizon</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Wrapper for responsive Chart.js -->
+                    <div class="relative w-full h-[260px] sm:h-[300px]" id="chart-parent-container">
+                        <canvas id="runwayChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Section: Dynamic Runway Optimization Engine (Actionable Recommendations) -->
+        <section id="recommendations-container" class="mt-8 transition-all duration-300">
+            <div class="bg-white rounded-2xl border border-slate-100 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div id="rec-icon-bg" class="p-3 bg-brand-50 text-brand-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Runway Optimization Engine</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Tailored strategic advice based on your current cash trajectory</p>
+                        </div>
+                    </div>
+                    <div id="recommendation-level" class="text-sm font-semibold px-3 py-1 bg-brand-50 text-brand-700 rounded-lg self-start sm:self-center">
+                        Growth Target State
+                    </div>
+                </div>
+
+                <!-- Recommendations Grid -->
+                <div id="recommendations-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+                    <!-- Cards will be dynamically inserted here via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sleek Minimalist Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
+            
+            <div class="flex items-center space-x-2">
+                <div class="bg-brand-600 text-white p-1.5 rounded-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <span class="font-bold text-white text-base tracking-tight">FinPulse</span>
+            </div>
+
+            <p class="text-center md:text-left text-xs text-slate-500 max-w-md">
+                Disclaimer: FinPulse is a diagnostic tool designed for general financial illustrative purposes only. Consult with a qualified certified public accountant (CPA) or investment advisor for customized strategy planning.
+            </p>
+
+            <div class="flex items-center space-x-6 text-xs font-semibold">
+                <button onclick="showLegalModal('privacy')" class="hover:text-white transition-colors duration-200 focus:outline-none">Privacy Policy</button>
+                <button onclick="showLegalModal('terms')" class="hover:text-white transition-colors duration-200 focus:outline-none">Terms of Service</button>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Fullscreen Overlaid Legal Modal -->
+    <div id="legal-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl scale-95 transform transition-transform duration-300" id="legal-modal-content">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h2 id="modal-title" class="text-lg font-bold text-slate-900">Document</h2>
+                </div>
+                <button onclick="closeLegalModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors duration-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 sm:p-8 overflow-y-auto flex-grow text-slate-600 text-sm leading-relaxed space-y-6" id="modal-text-content">
+                <!-- Content injected dynamically -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeLegalModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 shadow-sm focus:ring-2 focus:ring-offset-2 focus:ring-brand-500">
+                    Close and Return
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT SYSTEM LOGIC -->
+    <script>
+        // DOM References
+        const cashInput = document.getElementById('cash-input');
+        const cashSlider = document.getElementById('cash-slider');
+        const mrrInput = document.getElementById('mrr-input');
+        const mrrSlider = document.getElementById('mrr-slider');
+        const expensesInput = document.getElementById('expenses-input');
+        const expensesSlider = document.getElementById('expenses-slider');
+
+        const grossBurnText = document.getElementById('gross-burn-text');
+        const netBurnText = document.getElementById('net-burn-text');
+        const netBurnSub = document.getElementById('net-burn-sub');
+
+        const kpiCard = document.getElementById('kpi-card');
+        const runwayMetric = document.getElementById('runway-metric');
+        const runwayUnit = document.getElementById('runway-unit');
+        const dateProjection = document.getElementById('date-projection');
+        const healthBadge = document.getElementById('health-badge');
+        const badgeText = document.getElementById('badge-text');
+
+        const chartTimelineIndicator = document.getElementById('chart-timeline-indicator');
+        const recIconBg = document.getElementById('rec-icon-bg');
+        const recommendationLevel = document.getElementById('recommendation-level');
+        const recommendationsGrid = document.getElementById('recommendations-grid');
+
+        const legalModal = document.getElementById('legal-modal');
+        const legalModalContent = document.getElementById('legal-modal-content');
+        const modalTitle = document.getElementById('modal-title');
+        const modalTextContent = document.getElementById('modal-text-content');
+
+        // Global Chart Instance
+        let runwayChart = null;
+
+        // Current Month Formatting Lookup Helper (Fixed starting July 2026)
+        const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const baseYear = 2026;
+        const baseMonth = 6; // July (0-indexed represents July as 6 in JS date construct)
+
+        // Utility: Sync Sliders and Numeric Input Boxes
+        function syncInputs(slider, input, limitMax = false) {
+            slider.addEventListener('input', () => {
+                input.value = slider.value;
+                calculateRunway();
+            });
+
+            input.addEventListener('input', () => {
+                let val = parseFloat(input.value) || 0;
+                if (limitMax && val > parseFloat(slider.max)) {
+                    slider.max = val; // Expand dynamically if user inserts a larger cash value
+                }
+                slider.value = val;
+                calculateRunway();
+            });
+        }
+
+        // Initialize synchronization
+        syncInputs(cashSlider, cashInput, true);
+        syncInputs(mrrSlider, mrrInput, true);
+        syncInputs(expensesSlider, expensesInput, true);
+
+        // Core Calculator Logic
+        function calculateRunway() {
+            // Raw Inputs
+            const cash = Math.max(0, parseFloat(cashInput.value) || 0);
+            const mrr = Math.max(0, parseFloat(mrrInput.value) || 0);
+            const expenses = Math.max(0, parseFloat(expensesInput.value) || 0);
+
+            // Calculation Core Formulas
+            const grossBurn = expenses;
+            const netBurn = expenses - mrr;
+            
+            // Format Basic Metric Snapshots
+            grossBurnText.innerText = formatCurrency(grossBurn);
+            netBurnText.innerText = formatCurrency(Math.abs(netBurn));
+
+            if (netBurn > 0) {
+                netBurnSub.innerText = "Deficit of cash / month";
+                netBurnSub.className = "text-[11px] text-rose-500 mt-0.5 block font-semibold";
+            } else if (netBurn < 0) {
+                netBurnSub.innerText = "Surplus (Net growth)";
+                netBurnSub.className = "text-[11px] text-emerald-500 mt-0.5 block font-semibold";
+            } else {
+                netBurnSub.innerText = "Neutral breakeven";
+                netBurnSub.className = "text-[11px] text-slate-400 mt-0.5 block font-semibold";
+            }
+
+            let runwayMonths = 0;
+            let infiniteState = false;
+
+            if (netBurn <= 0) {
+                infiniteState = true;
+                runwayMonths = Infinity;
+            } else {
+                runwayMonths = cash / netBurn;
+            }
+
+            // UI Update of Main KPI Metrics & Badges
+            updateKPISection(runwayMonths, infiniteState, netBurn, cash);
+            
+            // Re-render Dynamic Chart
+            updateChartProjection(cash, mrr, expenses, runwayMonths, infiniteState);
+
+            // Re-render Dynamic Action Recommendations
+            updateRecommendations(runwayMonths, infiniteState);
+        }
+
+        // Helper: Format Numbers as Localized Dollars
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+            }).format(num);
+        }
+
+        // Formats Date projection relative to the system date parameters
+        function calculateDepletionDate(monthsToAdd) {
+            if (monthsToAdd === Infinity) return "Never (Infinite Runway)";
+            
+            let totalMonths = baseMonth + Math.floor(monthsToAdd);
+            let fractionalMonth = monthsToAdd % 1;
+            
+            let finalYear = baseYear + Math.floor(totalMonths / 12);
+            let finalMonthIdx = totalMonths % 12;
+
+            let dateString = `${MONTH_NAMES[finalMonthIdx]} ${finalYear}`;
+            if (fractionalMonth > 0.1 && fractionalMonth < 0.9) {
+                dateString = `Mid-${MONTH_NAMES[finalMonthIdx]} ${finalYear}`;
+            }
+            return dateString;
+        }
+
+        // Beautiful UI Status Updates Based on Thresholds
+        function updateKPISection(runwayMonths, isInfinite, netBurn, cash) {
+            if (isInfinite) {
+                // Profitable / Breakeven Celebration State
+                runwayMetric.innerText = "Infinite";
+                runwayUnit.innerText = "Runway";
+                dateProjection.innerText = `Growth engine actively adding ${formatCurrency(Math.abs(netBurn))} to cash per month.`;
+                
+                // Color Card Deep Rich Green Gradient
+                kpiCard.className = "bg-gradient-to-br from-emerald-900 to-slate-900 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-500 shadow-xl shadow-slate-950/20";
+                
+                // Badge
+                healthBadge.className = "inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest gap-2 bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shadow-md";
+                badgeText.innerText = "Fully Self-Sustained";
+            } else {
+                let runwayStr = runwayMonths.toFixed(1);
+                // Remove decimal point if it is exactly .0 to keep UI minimal
+                if (runwayStr.endsWith(".0")) {
+                    runwayStr = Math.round(runwayMonths).toString();
+                }
+                
+                runwayMetric.innerText = runwayStr;
+                runwayUnit.innerText = runwayMonths === 1 ? "Month" : "Months";
+                
+                const expDate = calculateDepletionDate(runwayMonths);
+                dateProjection.innerText = `Estimated cash depletion: ${expDate}`;
+
+                if (runwayMonths >= 18) {
+                    // Safe / Healthy Green range
+                    kpiCard.className = "bg-slate-900 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-500 shadow-xl shadow-slate-950/20";
+                    healthBadge.className = "inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-sm";
+                    badgeText.innerText = "Healthy Range";
+                } else if (runwayMonths >= 6 && runwayMonths < 18) {
+                    // Cautious Yellow range
+                    kpiCard.className = "bg-slate-900 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-500 shadow-xl shadow-slate-950/20";
+                    healthBadge.className = "inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-sm";
+                    badgeText.innerText = "Cautionary Status";
+                } else {
+                    // Critical Red alert range
+                    kpiCard.className = "bg-gradient-to-br from-rose-950 to-slate-950 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-500 shadow-xl shadow-slate-950/20";
+                    healthBadge.className = "inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest gap-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 shadow-lg animate-pulse";
+                    badgeText.innerText = "Critical Burn";
+                }
+            }
+        }
+
+        // Dynamically compute the projection chart
+        let chartRetryCount = 0;
+        function updateChartProjection(cash, mrr, expenses, runwayMonths, isInfinite) {
+            const canvas = document.getElementById('runwayChart');
+            if (!canvas) return;
+
+            // Defensive timing guard to prevent crash if CDN is still loading
+            if (typeof Chart === 'undefined') {
+                if (chartRetryCount < 50) { // Keep retrying every 100ms for up to 5 seconds
+                    chartRetryCount++;
+                    setTimeout(() => updateChartProjection(cash, mrr, expenses, runwayMonths, isInfinite), 100);
+                } else {
+                    // Render fallback UI on CDN fail or strict CSP environment blocker
+                    const parent = document.getElementById('chart-parent-container');
+                    if (parent && !document.getElementById('chart-error-msg')) {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.id = 'chart-error-msg';
+                        errorDiv.className = 'absolute inset-0 flex flex-col items-center justify-center bg-slate-50 border border-slate-100 rounded-xl p-6 text-center z-10';
+                        errorDiv.innerHTML = `
+                            <svg class="w-10 h-10 text-slate-300 mb-3 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <p class="text-sm font-semibold text-slate-700">Visualization Engine Offline</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-sm">The calculation engines are active, but we are connecting to visual rendering libraries. Please verify internet access.</p>
+                        `;
+                        parent.appendChild(errorDiv);
+                    }
+                }
+                return;
+            }
+
+            // Remove error message if Chart loaded successfully
+            const errorDiv = document.getElementById('chart-error-msg');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+
+            const ctx = canvas.getContext('2d');
+            const netBurn = expenses - mrr;
+            
+            // Determine dynamic projection period (in months) to graph
+            let graphPeriod = 24; 
+            if (!isInfinite) {
+                if (runwayMonths <= 12) {
+                    graphPeriod = 12; // Focus closely on immediate depletion
+                } else if (runwayMonths > 12 && runwayMonths <= 36) {
+                    graphPeriod = Math.ceil(runwayMonths) + 6; // Give breathing room beyond zero point
+                } else {
+                    graphPeriod = 36; // Cap at 3 years
+                }
+            }
+            
+            chartTimelineIndicator.innerText = `${graphPeriod} Months Projection`;
+
+            const labels = [];
+            const cashData = [];
+            
+            // Build Data Series starting from Month 0
+            for (let i = 0; i <= graphPeriod; i++) {
+                // Compute month label nicely
+                let currentMonthIdx = (baseMonth + i) % 12;
+                let currentYear = baseYear + Math.floor((baseMonth + i) / 12);
+                let shortLabel = `${MONTH_NAMES[currentMonthIdx].substring(0, 3)} ${String(currentYear).substring(2)}`;
+                labels.push(shortLabel);
+
+                if (isInfinite) {
+                    // Cash accumulates upward
+                    const predictedCash = cash + (Math.abs(netBurn) * i);
+                    cashData.push(Math.round(predictedCash));
+                } else {
+                    // Cash drains downward
+                    const predictedCash = cash - (netBurn * i);
+                    cashData.push(Math.max(0, Math.round(predictedCash)));
+                }
+            }
+
+            // Cleanup old instance before generating new chart canvas context to avoid glitches
+            if (runwayChart) {
+                runwayChart.destroy();
+            }
+
+            // Visual Styling Parameters matching the runway health range
+            let strokeColor = '#0ea5e9'; // Blue brand color default
+            let fillGradientStart = 'rgba(14, 165, 233, 0.2)';
+            if (!isInfinite) {
+                if (runwayMonths < 6) {
+                    strokeColor = '#f43f5e'; // Red
+                    fillGradientStart = 'rgba(244, 63, 94, 0.2)';
+                } else if (runwayMonths >= 6 && runwayMonths < 18) {
+                    strokeColor = '#f59e0b'; // Yellow/Amber
+                    fillGradientStart = 'rgba(245, 158, 11, 0.2)';
+                } else {
+                    strokeColor = '#10b981'; // Green
+                    fillGradientStart = 'rgba(16, 185, 129, 0.2)';
+                }
+            } else {
+                strokeColor = '#10b981'; // Growth Green
+                fillGradientStart = 'rgba(16, 185, 129, 0.25)';
+            }
+
+            // Build Canvas Color Gradient Area
+            const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, fillGradientStart);
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+            runwayChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cash Reserves Balance',
+                        data: cashData,
+                        borderColor: strokeColor,
+                        borderWidth: 3,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: strokeColor,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 1.5,
+                        pointHoverRadius: 7,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 13 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Cash: ${formatCurrency(context.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { family: 'Inter', size: 10 },
+                                color: '#94a3b8',
+                                maxTicksLimit: 8
+                            }
+                        },
+                        y: {
+                            grid: {
+                                borderDash: [5, 5],
+                                color: '#f1f5f9'
+                            },
+                            ticks: {
+                                font: { family: 'Inter', size: 10 },
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    if (value >= 1000000) {
+                                        return '$' + (value / 1000000).toFixed(1) + 'M';
+                                    } else if (value >= 1000) {
+                                        return '$' + (value / 1000).toFixed(0) + 'K';
+                                    }
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Actionable Advice Content Framework based on computed parameters
+        function updateRecommendations(runwayMonths, isInfinite) {
+            let cards = [];
+            let headerText = "";
+            let accentBgClass = "";
+
+            if (isInfinite) {
+                headerText = "Capital Allocation & Scale Optimization Strategy";
+                accentBgClass = "bg-emerald-50 text-emerald-600";
+                
+                cards = [
+                    {
+                        title: "1. Compound Core Profit Growth",
+                        icon: "📈",
+                        description: "Since operations are self-sustained, allocate excess free cash flow into scaling customer acquisition loops (paid marketing, content engine) that yield immediate compound returns."
+                    },
+                    {
+                        title: "2. Strategic Hiring Backlog",
+                        icon: "👥",
+                        description: "Establish strategic pipeline requirements. Focus hires strictly on key productivity multipliers: high-performing product engineers to increase speed-to-market or dedicated sales reps to drive enterprise MRR."
+                    },
+                    {
+                        title: "3. Retained Capital Safety Margin",
+                        icon: "🛡️",
+                        description: "Keep at least 3-6 months worth of gross operating expenditures inside low-risk, interest-earning money market products to shield operational cycles during potential macro-environmental stress."
+                    }
+                ];
+            } else if (runwayMonths >= 18) {
+                headerText = "Aggressive Product Expansion & Scaling Strategy";
+                accentBgClass = "bg-blue-50 text-brand-600";
+                
+                cards = [
+                    {
+                        title: "1. Expand Customer Lifetime Value",
+                        icon: "💎",
+                        description: "Leverage your robust financial runway to deploy advanced upsell modules, premium plan tiers, and automated value-add metrics inside your SaaS to drive expansions of existing accounts."
+                    },
+                    {
+                        title: "2. Launch Ambitious Integrations",
+                        icon: "⚡",
+                        description: "Invest developer resources in highly requested API bridges and ecosystem app stores. Building native connectors can drastically reduce customer churn and unlock greenfield sales channels."
+                    },
+                    {
+                        title: "3. Prepare Series-A Milestone Pack",
+                        icon: "📁",
+                        description: "Even with 18+ months left, begin consolidating clean data rooms, audited financial histories, and growth graphs to comfortably leverage valuation terms with top-tier venture funds."
+                    }
+                ];
+            } else if (runwayMonths >= 6 && runwayMonths < 18) {
+                headerText = "Optimization & High-Efficiency Pipeline Target";
+                accentBgClass = "bg-amber-50 text-amber-600";
+                
+                cards = [
+                    {
+                        title: "1. Refine Unit Economics",
+                        icon: "⚖️",
+                        description: "Analyze your customer acquisition cost (CAC) vs. customer lifetime value (LTV). Focus marketing spend exclusively on channels with a cash payback period of under 6 months to preserve buffer reserves."
+                    },
+                    {
+                        title: "2. Review Tool Stack Redundancies",
+                        icon: "✂️",
+                        description: "Perform an audit of unused or overlapping software subscriptions, redundant cloud servers, and premium databases. Consolidating tools can instantly claw back 5-10% of gross operational burn."
+                    },
+                    {
+                        title: "3. Initiate Warm Fundraising Dialogues",
+                        icon: "🤝",
+                        description: "Institutional rounds take roughly 4-6 months to close. Avoid approaching investors out of desperation later; start nurturing potential lead VC relationships now using your healthy month-over-month traction graphs."
+                    }
+                ];
+            } else {
+                // Critical Range
+                headerText = "Urgent Expense Reduction & Cash Injection Protocols";
+                accentBgClass = "bg-rose-50 text-rose-600";
+                
+                cards = [
+                    {
+                        title: "1. Transition to 'Default Alive' Model",
+                        icon: "🚨",
+                        description: "Identify and immediately implement aggressive cost control adjustments. Pause all non-essential vendor partnerships, postpone variable marketing experiments, and optimize hosting infrastructure to rapidly lower burn."
+                    },
+                    {
+                        title: "2. Launch Urgent Cash Generation Drives",
+                        icon: "💸",
+                        description: "Incentivize your current monthly subscriber base to upgrade to annual pre-paid contracts by offering high-value discounts (e.g., 20-30% off standard monthly prices). This yields immediate, non-dilutive working capital."
+                    },
+                    {
+                        title: "3. Evaluate Runway Lifeline Options",
+                        icon: "🏦",
+                        description: "Immediately secure venture debt facilities, revenue-based finance instruments, or emergency capital bridges from supportive existing angels to extend the runway while negotiating strategic outcomes."
+                    }
+                ];
+            }
+
+            // Render Dynamic recommendations HTML
+            recIconBg.className = `p-3 rounded-xl ${accentBgClass}`;
+            recommendationLevel.innerText = headerText;
+            recommendationLevel.className = `text-sm font-bold px-4 py-1.5 rounded-lg ${accentBgClass} self-start sm:self-center`;
+
+            recommendationsGrid.innerHTML = '';
+            cards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = "bg-slate-50 rounded-xl p-5 border border-slate-100 hover:shadow-md hover:border-slate-200 transition-all duration-300 transform hover:-translate-y-0.5";
+                cardEl.innerHTML = `
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl" role="img" aria-label="icon">${card.icon}</span>
+                        <h4 class="font-bold text-slate-900 text-sm sm:text-base">${card.title}</h4>
+                    </div>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">${card.description}</p>
+                `;
+                recommendationsGrid.appendChild(cardEl);
+            });
+        }
+
+
+        // Legal Modal Interactivity & Language Framework
+        function showLegalModal(type) {
+            legalModal.classList.remove('pointer-events-none');
+            legalModal.classList.add('opacity-100');
+            legalModalContent.classList.remove('scale-95');
+            legalModalContent.classList.add('scale-100');
+            document.body.classList.add('overflow-hidden'); // Lock background scroll
+
+            if (type === 'privacy') {
+                modalTitle.innerText = "FinPulse Privacy Policy";
+                modalTextContent.innerHTML = `
+                    <p class="text-xs text-slate-400">Last updated: July 6, 2026</p>
+                    <p class="font-bold text-slate-800 text-base">1. Complete Data Isolation & Client-Side Focus</p>
+                    <p>At FinPulse, we prioritize your security and operational privacy above everything. <strong>We do not capture, save, track, transmit, or process your startup financial data on any external servers.</strong> All calculated variables, equations, sliders, and metric configurations are computed strictly inside your browser environment (fully client-side execution).</p>
+                    
+                    <p class="font-bold text-slate-800 text-base">2. Storage of Business Configurations</p>
+                    <p>FinPulse doesn't load permanent caching systems or require a local database profile. No persistent tracking technologies (such as tracking pixels, analytical profiling cookies, or diagnostic scrapers) are deployed during your interaction with this calculating asset.</p>
+
+                    <p class="font-bold text-slate-800 text-base">3. Dynamic External Services</p>
+                    <p>This utility utilizes standard content delivery systems (CDNs) to securely draw visual frameworks, styles (Tailwind CSS), and vector libraries (Chart.js) directly to your web browser. These visual CDNs do not access internal numeric configurations inputted inside your private control deck.</p>
+
+                    <p class="font-bold text-slate-800 text-base">4. Compliance Framework Updates</p>
+                    <p>We preserve our policy limits in complete alignment with global security architectures (including the EU GDPR, UK DPA, and California Privacy Rights Act). Should changes to browser technology require code transformations, we will update this document instantly.</p>
+                `;
+            } else if (type === 'terms') {
+                modalTitle.innerText = "FinPulse Terms of Service";
+                modalTextContent.innerHTML = `
+                    <p class="text-xs text-slate-400">Last updated: July 6, 2026</p>
+                    <p class="font-bold text-slate-800 text-base">1. Agreement of General Utilization</p>
+                    <p>By interacting with the FinPulse Runway and Burn Utility, you declare complete compliance with these Terms of Service. This is an open-access diagnostic visual tool created for illustrative calculation purposes. If you disagree with any structured provision, you must instantly terminate your session.</p>
+
+                    <p class="font-bold text-slate-800 text-base">2. Accurate Input Values</p>
+                    <p>Calculations generated inside the FinPulse control panels depend strictly on user-supplied variables. FinPulse does not guarantee the financial viability of your enterprise or verify the historical truth of figures inserted by the active end-user.</p>
+
+                    <p class="font-bold text-slate-800 text-base">3. Professional Advisor Safe-Harbor Waiver</p>
+                    <p class="text-red-600 bg-red-50 p-4 rounded-xl border border-red-100 font-medium"><strong>IMPORTANT REGULATORY DISCLAIMER:</strong> FinPulse does not offer certified accountant opinions, legal advice, investment strategies, tax planning strategies, or legal representation. Using this diagnostic tool does not establish any fiduciary contract or direct professional relationship. Consult qualified legal counsel and financial planning partners prior to taking business-critical investment actions.</p>
+
+                    <p class="font-bold text-slate-800 text-base">4. Warranties and Limitation of Liability</p>
+                    <p>THE FINPULSE SYSTEM IS DISTRIBUTED ON AN "AS-IS" AND "AS AVAILABLE" FOOTING. THERE ARE NO ENFORCED GUARANTEES OR WARRANTIES OF MERCHANTABLE UTILITY. THE SERVICE TEAM SHALL NEVER ASSUME RESPONSIBILITY FOR SPECIAL, CONSEQUENTIAL, INDIRECT, OR INCIDENTAL LOSSES ARISING FROM CASH ACCELERATIONS, OPERATIONAL DECISIONS, OR UNEXPECTED LIQUIDITY DESTRUCTIVE CYCLES RESULTING FROM MISINTERPRETATIONS OF COMPASS FORECASTS.</p>
+                `;
+            }
+        }
+
+        function closeLegalModal() {
+            legalModal.classList.add('pointer-events-none');
+            legalModal.classList.remove('opacity-100');
+            legalModalContent.classList.add('scale-95');
+            legalModalContent.classList.remove('scale-100');
+            document.body.classList.remove('overflow-hidden'); // Re-enable background scroll
+        }
+
+        // Close modal on clicking outside content area
+        legalModal.addEventListener('click', (e) => {
+            if (e.target === legalModal) {
+                closeLegalModal();
+            }
+        });
+
+        // Initialize state on window load
+        window.onload = function() {
+            calculateRunway();
+        };
+    </script>
+</body>
+</html>
